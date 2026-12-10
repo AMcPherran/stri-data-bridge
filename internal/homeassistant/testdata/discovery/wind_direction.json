@@ -1,0 +1,17 @@
+{
+  "name": "Wind Direction",
+  "unique_id": "stri_bocas_wind_direction",
+  "state_topic": "homeassistant/sensor/stri_bocas_wind_direction/state",
+  "value_template": "{{ value_json.value }}",
+  "unit_of_measurement": "°",
+  "device_class": "wind_direction",
+  "state_class": "measurement_angle",
+  "device": {
+    "identifiers": [
+      "stri_bocas_del_toro"
+    ],
+    "manufacturer": "Smithsonian Tropical Research Institute",
+    "model": "Physical Monitoring Station",
+    "name": "STRI Bocas del Toro"
+  }
+}
