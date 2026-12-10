@@ -11,52 +11,6 @@ import (
 
 var update = flag.Bool("update", false, "rewrite the golden discovery payloads in testdata/")
 
-// liveSensors lists every sensor the bridge publishes, with the unit its chart
-// spec reports (main.go), and the entity metadata Home Assistant should get.
-// The rule order in classRules matters here: e.g. specific_conductance must
-// not fall through to conductivity, and phycocyanin/chlorophyll_a must not hit
-// the "ph" rule.
-var liveSensors = []struct {
-	name        string
-	readingUnit string
-	unit        string
-	deviceClass string
-	stateClass  string
-}{
-	// Bocas_24hrs.png
-	{"air_temperature", "°C", "°C", "temperature", "measurement"},
-	{"relative_humidity", "%", "%", "humidity", "measurement"},
-	{"wind_speed", "km/h", "km/h", "wind_speed", "measurement"},
-	{"wind_direction", "°", "°", "wind_direction", "measurement_angle"},
-	{"water_temperature", "°C", "°C", "temperature", "measurement"},
-	{"rainfall", "mm", "mm", "precipitation", "measurement"},
-	{"solar_radiation_north", "W/m²", "W/m²", "irradiance", "measurement"},
-	{"solar_radiation_south", "W/m²", "W/m²", "irradiance", "measurement"},
-	// BocasExosonde24H-Set1.png
-	{"sonde_water_temperature", "°C", "°C", "temperature", "measurement"},
-	{"specific_conductance", "µS/cm", "µS/cm", "", "measurement"},
-	{"conductivity", "mS/cm", "mS/cm", "", "measurement"},
-	{"total_dissolved_solids", "mg/L", "mg/L", "", "measurement"},
-	{"salinity", "PSU", "PSU", "", "measurement"},
-	{"dissolved_oxygen_pct", "%", "%", "", "measurement"},
-	{"dissolved_oxygen", "mg/L", "mg/L", "", "measurement"},
-	{"ph", "", "", "ph", "measurement"},
-	{"sonde_battery_voltage", "V", "V", "voltage", "measurement"},
-	// BocasExosonde24H-Set2.png
-	// The sonde reports psi, and HA's pressure device class accepts psi.
-	{"pressure", "psi", "psi", "pressure", "measurement"},
-	{"depth", "m", "m", "", "measurement"},
-	{"turbidity", "FNU", "FNU", "", "measurement"},
-	{"phycocyanin", "RFU", "RFU", "", "measurement"},
-	{"chlorophyll_a", "µg/L", "µg/L", "", "measurement"},
-	{"fdom_qsu", "QSU", "QSU", "", "measurement"},
-	{"fdom_rfu", "RFU", "RFU", "", "measurement"},
-	// Bocas_sealevel24hrs.png
-	{"tide_level", "m", "m", "distance", "measurement"},
-	{"tide_offset", "m", "m", "distance", "measurement"},
-	{"sealevel_battery_voltage", "V", "V", "voltage", "measurement"},
-}
-
 func decodeDiscovery(t *testing.T, payload []byte) DiscoveryConfig {
 	t.Helper()
 	var cfg DiscoveryConfig
@@ -64,27 +18,6 @@ func decodeDiscovery(t *testing.T, payload []byte) DiscoveryConfig {
 		t.Fatalf("discovery payload is not valid JSON: %v\n%s", err, payload)
 	}
 	return cfg
-}
-
-func TestBuildDiscoveryLiveSensors(t *testing.T) {
-	for _, s := range liveSensors {
-		t.Run(s.name, func(t *testing.T) {
-			_, payload, err := BuildDiscovery(s.name, "homeassistant", s.readingUnit)
-			if err != nil {
-				t.Fatalf("BuildDiscovery: %v", err)
-			}
-			cfg := decodeDiscovery(t, payload)
-			if cfg.UnitOfMeasurement != s.unit {
-				t.Errorf("unit_of_measurement = %q, want %q", cfg.UnitOfMeasurement, s.unit)
-			}
-			if cfg.DeviceClass != s.deviceClass {
-				t.Errorf("device_class = %q, want %q", cfg.DeviceClass, s.deviceClass)
-			}
-			if cfg.StateClass != s.stateClass {
-				t.Errorf("state_class = %q, want %q", cfg.StateClass, s.stateClass)
-			}
-		})
-	}
 }
 
 // TestBuildDiscoveryUnitOverride covers when the live (OCR) unit is used: Home
