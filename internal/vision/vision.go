@@ -235,32 +235,43 @@ func extractWithCrops(img image.Image, chartName string, specs []SensorSpec, cro
 		line := fixOCRGarbles(strings.TrimSpace(text))
 		log.Printf("[vision] %s box[%d] %s: %q", chartName, i, specs[i].Name, line)
 
-		val, ocrUnit, ok := parseBoxValue(line)
+		r, ok := boxReading(line, chartName, specs[i])
 		if !ok {
 			log.Printf("[vision] %s box[%d] %s: no value parsed from %q", chartName, i, specs[i].Name, line)
 			continue
 		}
-		if specs[i].MaxVal > 0 {
-			for val > specs[i].MaxVal && val >= 1 {
-				val /= 10
-			}
-		}
-		if specs[i].Scale > 0 {
-			val *= specs[i].Scale
-		}
-		unit := specs[i].Unit
-		if unit == "" {
-			unit = ocrUnit
-		}
-		readings = append(readings, SensorReading{
-			Name:  specs[i].Name,
-			Value: val,
-			Unit:  unit,
-			Chart: chartName,
-		})
+		readings = append(readings, r)
 	}
 
 	return readings, nil
+}
+
+// boxReading turns the cleaned OCR line of one value box into a reading for
+// spec: it parses the value, recovers a dropped decimal point (MaxVal),
+// applies Scale, and prefers the spec's canonical unit over the OCR'd one.
+func boxReading(line, chartName string, spec SensorSpec) (SensorReading, bool) {
+	val, ocrUnit, ok := parseBoxValue(line)
+	if !ok {
+		return SensorReading{}, false
+	}
+	if spec.MaxVal > 0 {
+		for val > spec.MaxVal && val >= 1 {
+			val /= 10
+		}
+	}
+	if spec.Scale > 0 {
+		val *= spec.Scale
+	}
+	unit := spec.Unit
+	if unit == "" {
+		unit = ocrUnit
+	}
+	return SensorReading{
+		Name:  spec.Name,
+		Value: val,
+		Unit:  unit,
+		Chart: chartName,
+	}, true
 }
 
 // extractOrdered detects individual value boxes in the binarized sidebar image
