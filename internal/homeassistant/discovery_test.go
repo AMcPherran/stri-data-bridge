@@ -43,10 +43,8 @@ var liveSensors = []struct {
 	{"ph", "", "", "ph", "measurement"},
 	{"sonde_battery_voltage", "V", "V", "voltage", "measurement"},
 	// BocasExosonde24H-Set2.png
-	// The sonde reports pressure in psi, but the pressure rule's device class
-	// makes its hPa unit win. Pinned as current behaviour: changing it changes
-	// a live entity's unit.
-	{"pressure", "psi", "hPa", "pressure", "measurement"},
+	// The sonde reports psi, and HA's pressure device class accepts psi.
+	{"pressure", "psi", "psi", "pressure", "measurement"},
 	{"depth", "m", "m", "", "measurement"},
 	{"turbidity", "FNU", "FNU", "", "measurement"},
 	{"phycocyanin", "RFU", "RFU", "", "measurement"},

@@ -28,7 +28,7 @@ var classRules = []struct {
 }{
 	{"temperature", SensorMeta{DeviceClass: "temperature", Unit: "°C"}},
 	{"humidity", SensorMeta{DeviceClass: "humidity", Unit: "%"}},
-	{"pressure", SensorMeta{DeviceClass: "pressure", Unit: "hPa"}},
+	{"pressure", SensorMeta{DeviceClass: "pressure", Unit: "psi"}},
 	{"rainfall", SensorMeta{DeviceClass: "precipitation", Unit: "mm"}},
 	{"rain", SensorMeta{DeviceClass: "precipitation", Unit: "mm"}},
 	{"wind_speed", SensorMeta{DeviceClass: "wind_speed", Unit: "km/h"}},
