@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   build:
+    # Image Updater deploys any sha- tag, so a workflow_dispatch from another branch must not build one.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
