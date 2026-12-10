@@ -8,12 +8,12 @@ import (
 
 // Config holds all runtime configuration sourced from environment variables.
 type Config struct {
-	MQTTBroker      string
-	MQTTUsername    string
-	MQTTPassword    string
-	MQTTClientID    string
-	PollInterval    time.Duration
-	TopicPrefix     string
+	MQTTBroker   string
+	MQTTUsername string
+	MQTTPassword string
+	MQTTClientID string
+	PollInterval time.Duration
+	TopicPrefix  string
 }
 
 func Load() (*Config, error) {
