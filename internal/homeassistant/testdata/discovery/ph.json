@@ -1,0 +1,16 @@
+{
+  "name": "Ph",
+  "unique_id": "stri_bocas_ph",
+  "state_topic": "homeassistant/sensor/stri_bocas_ph/state",
+  "value_template": "{{ value_json.value }}",
+  "device_class": "ph",
+  "state_class": "measurement",
+  "device": {
+    "identifiers": [
+      "stri_bocas_del_toro"
+    ],
+    "manufacturer": "Smithsonian Tropical Research Institute",
+    "model": "Physical Monitoring Station",
+    "name": "STRI Bocas del Toro"
+  }
+}

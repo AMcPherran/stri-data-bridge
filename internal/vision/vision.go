@@ -51,7 +51,6 @@ const sidebarEndRatio = 0.82
 // header text; removing it lets Tesseract start directly at the value boxes.
 const sidebarTopCropRatio = 0.12
 
-
 // dateLinePattern matches STRI timestamp lines like "22-Apr-2026 12:00" so
 // they can be skipped — the regex would otherwise parse them as sensor readings.
 var dateLinePattern = regexp.MustCompile(`\d{2}-[A-Za-z]{3}-\d{4}`)
@@ -81,25 +80,25 @@ var unitSensor = []struct{ substr, name string }{
 	{"fnu", "turbidity"},
 	{"ntu", "turbidity"},
 	{"mg/l", "dissolved_oxygen"},
-	{"mol", "dissolved_oxygen"},  // "moll" — garbled mg/L
+	{"mol", "dissolved_oxygen"}, // "moll" — garbled mg/L
 	{"ppt", "salinity"},
 	{"psu", "salinity"},
 	{"µs/cm", "conductivity"},
 	{"us/cm", "conductivity"},
-	{"usic", "conductivity"},     // "usicem" — garbled µS/cm
+	{"usic", "conductivity"}, // "usicem" — garbled µS/cm
 	{"ms/cm", "conductivity"},
 	{"µg/l", "chlorophyll"},
 	{"ug/l", "chlorophyll"},
-	{"mic", "chlorophyll"},       // "Mic-gr/L" — garbled µg/L
+	{"mic", "chlorophyll"}, // "Mic-gr/L" — garbled µg/L
 	{"w/m", "solar_radiation"},
-	{"wim", "solar_radiation"},   // "wim2" — garbled W/m²
+	{"wim", "solar_radiation"}, // "wim2" — garbled W/m²
 	{"celsius", "temperature"},
 	{"°c", "temperature"},
 	{"mm", "rainfall"},
 	{"%", "relative_humidity"},
 	{"volts", "battery_voltage"},
 	{"volt", "battery_voltage"},
-	{"vit", "battery_voltage"},   // "vits" — garbled volts
+	{"vit", "battery_voltage"}, // "vits" — garbled volts
 }
 
 // sensorFromUnit returns the canonical sensor name for a unit string, or "".
@@ -236,32 +235,43 @@ func extractWithCrops(img image.Image, chartName string, specs []SensorSpec, cro
 		line := fixOCRGarbles(strings.TrimSpace(text))
 		log.Printf("[vision] %s box[%d] %s: %q", chartName, i, specs[i].Name, line)
 
-		val, ocrUnit, ok := parseBoxValue(line)
+		r, ok := boxReading(line, chartName, specs[i])
 		if !ok {
 			log.Printf("[vision] %s box[%d] %s: no value parsed from %q", chartName, i, specs[i].Name, line)
 			continue
 		}
-		if specs[i].MaxVal > 0 {
-			for val > specs[i].MaxVal && val >= 1 {
-				val /= 10
-			}
-		}
-		if specs[i].Scale > 0 {
-			val *= specs[i].Scale
-		}
-		unit := specs[i].Unit
-		if unit == "" {
-			unit = ocrUnit
-		}
-		readings = append(readings, SensorReading{
-			Name:  specs[i].Name,
-			Value: val,
-			Unit:  unit,
-			Chart: chartName,
-		})
+		readings = append(readings, r)
 	}
 
 	return readings, nil
+}
+
+// boxReading turns the cleaned OCR line of one value box into a reading for
+// spec: it parses the value, recovers a dropped decimal point (MaxVal),
+// applies Scale, and prefers the spec's canonical unit over the OCR'd one.
+func boxReading(line, chartName string, spec SensorSpec) (SensorReading, bool) {
+	val, ocrUnit, ok := parseBoxValue(line)
+	if !ok {
+		return SensorReading{}, false
+	}
+	if spec.MaxVal > 0 {
+		for val > spec.MaxVal && val >= 1 {
+			val /= 10
+		}
+	}
+	if spec.Scale > 0 {
+		val *= spec.Scale
+	}
+	unit := spec.Unit
+	if unit == "" {
+		unit = ocrUnit
+	}
+	return SensorReading{
+		Name:  spec.Name,
+		Value: val,
+		Unit:  unit,
+		Chart: chartName,
+	}, true
 }
 
 // extractOrdered detects individual value boxes in the binarized sidebar image
@@ -538,7 +548,7 @@ func enhanceContrast(img image.Image) image.Image {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			r, g, b, _ := img.At(x, y).RGBA()
 			lum := (19595*r + 38470*g + 7471*b) >> 16
-			stretched := uint8((lum-minL) * 255 / rangeL)
+			stretched := uint8((lum - minL) * 255 / rangeL)
 			out.SetGray(x, y, color.Gray{Y: stretched})
 		}
 	}
@@ -589,8 +599,8 @@ func normaliseUnit(unit string) string {
 // the valid candidate range [lo, hi) for each shared-unit spec (specs that
 // share a UnitKey with at least one other spec):
 //
-//   lo = (OCR position of the last anchor spec that precedes this spec) + 1
-//   hi = OCR position of the first anchor spec that follows this spec
+//	lo = (OCR position of the last anchor spec that precedes this spec) + 1
+//	hi = OCR position of the first anchor spec that follows this spec
 //
 // This prevents a missing sensor value (whose OCR box is unreadable) from
 // consuming the next sensor's value and cascading failures. For example, if

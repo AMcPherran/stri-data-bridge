@@ -1,0 +1,17 @@
+{
+  "name": "Air Temperature",
+  "unique_id": "stri_bocas_air_temperature",
+  "state_topic": "homeassistant/sensor/stri_bocas_air_temperature/state",
+  "value_template": "{{ value_json.value }}",
+  "unit_of_measurement": "°C",
+  "device_class": "temperature",
+  "state_class": "measurement",
+  "device": {
+    "identifiers": [
+      "stri_bocas_del_toro"
+    ],
+    "manufacturer": "Smithsonian Tropical Research Institute",
+    "model": "Physical Monitoring Station",
+    "name": "STRI Bocas del Toro"
+  }
+}

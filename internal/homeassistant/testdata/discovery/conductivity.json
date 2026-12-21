@@ -1,0 +1,16 @@
+{
+  "name": "Conductivity",
+  "unique_id": "stri_bocas_conductivity",
+  "state_topic": "homeassistant/sensor/stri_bocas_conductivity/state",
+  "value_template": "{{ value_json.value }}",
+  "unit_of_measurement": "mS/cm",
+  "state_class": "measurement",
+  "device": {
+    "identifiers": [
+      "stri_bocas_del_toro"
+    ],
+    "manufacturer": "Smithsonian Tropical Research Institute",
+    "model": "Physical Monitoring Station",
+    "name": "STRI Bocas del Toro"
+  }
+}
